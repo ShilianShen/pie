@@ -71,6 +71,8 @@ theorem quadratic_relation_480 (c : Fin 6 → ℤ)
   · ext i j
     fin_cases i <;> fin_cases j <;> decide
   · decide
-  · decide
+  · intro i
+    fin_cases i <;> norm_num [Fin.sum_univ_succ, rowError, rows, quadraticTerms,
+      piLo, piHi, expLo, expHi, max_def]
 
 end PiE

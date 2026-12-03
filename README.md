@@ -9,8 +9,9 @@
 | `PiE.Independent` | π 和 e 在 ℚ 上代数独立 | 已定义，待证明 |
 | `PiE.independent_iff` | 上述命题等价于多项式判据 | 已证明 |
 | `PiE.affine_relation_eq_zero_of_certificate` | 若整数近似矩阵有整数左逆，且每行的误差总和乘以系数上界小于 1，则范围内的整数关系只能是零关系 | 已证明 |
+| `PiE.quadratic_relation_480` | 总次数至多 2、每个非常数项的整数系数绝对值至多 480、常数项为任意整数时，只有零多项式在 (π, e) 处取零 | 已证明 |
 
-原命题和等价判据在 [PiE.lean](PiE.lean)。[整数证书引理](PiE/IntegerCertificate.lean) 已通过 Lean 检查。[二次多项式实例](PiE/Quadratic.lean) 中的有理数区间已能用于该引理，Lean 也接受了矩阵左逆和首列非负的证明。`lake build` 目前停在最后一个条件：对六行分别证明误差总和乘以 480 小于 1。原命题仍待证明。
+原命题和等价判据在 [PiE.lean](PiE.lean)。[二次多项式实例](PiE/Quadratic.lean) 使用[整数证书引理](PiE/IntegerCertificate.lean)，以精确有理数运算验证了六行各自的误差总和乘以 480 都小于 1。`lake build` 已通过，`#print axioms PiE.quadratic_relation_480` 仅列出 `propext`、`Classical.choice` 和 `Quot.sound`。要证明原命题，还需覆盖任意次数和任意系数高度。
 
 ## 本地构建
 
