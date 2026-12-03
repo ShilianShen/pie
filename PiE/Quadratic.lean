@@ -23,12 +23,12 @@ private theorem terms_mono {a b x y : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     | exact mul_le_mul hy hy hb (hb.trans hy)
 
 private theorem cast_terms (a b : ℚ) (j : Fin 5) :
-    (quadraticTerms a b j : ℝ) = quadraticTerms (a : ℝ) (b : ℝ) j := by
+    (quadraticTerms (R := ℚ) a b j : ℝ) = quadraticTerms (a : ℝ) (b : ℝ) j := by
   fin_cases j <;> simp [quadraticTerms]
 
 private theorem quadratic_box (j : Fin 5) :
-    (quadraticTerms piLo expLo j : ℝ) ≤ quadraticTerms Real.pi (Real.exp 1) j ∧
-    quadraticTerms Real.pi (Real.exp 1) j ≤ (quadraticTerms piHi expHi j : ℝ) := by
+    (quadraticTerms (R := ℚ) piLo expLo j : ℝ) ≤ quadraticTerms Real.pi (Real.exp 1) j ∧
+    quadraticTerms Real.pi (Real.exp 1) j ≤ (quadraticTerms (R := ℚ) piHi expHi j : ℝ) := by
   have hp : (piLo : ℝ) ≤ Real.pi := by
     convert Real.pi_gt_d20.le using 1 <;> norm_num [piLo]
   have hP : Real.pi ≤ (piHi : ℝ) := by
@@ -66,7 +66,8 @@ theorem quadratic_relation_480 (c : Fin 6 → ℤ)
     (hc : ∀ j : Fin 5, |c j.succ| ≤ 480)
     (hz : (c 0 : ℝ) + ∑ j : Fin 5, (c j.succ : ℝ) * quadraticTerms Real.pi (Real.exp 1) j = 0) :
     c = 0 := by
-  apply affine_relation_eq_zero_of_certificate _ _ _ 480 rows inverseRows _ quadratic_box _ _ c hc hz
+  refine affine_relation_eq_zero_of_certificate _ (quadraticTerms piLo expLo)
+    (quadraticTerms piHi expHi) 480 rows inverseRows ?_ quadratic_box ?_ ?_ c hc hz
   · ext i j
     fin_cases i <;> fin_cases j <;> decide
   · decide

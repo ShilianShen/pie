@@ -10,7 +10,7 @@
 | `PiE.independent_iff` | 上述命题等价于多项式判据 | 已证明 |
 | `PiE.affine_relation_eq_zero_of_certificate` | 若整数近似矩阵有整数左逆，且每行的误差总和乘以系数上界小于 1，则范围内的整数关系只能是零关系 | 已证明 |
 
-原命题和等价判据在 [PiE.lean](PiE.lean)。[整数证书引理](PiE/IntegerCertificate.lean) 已通过 Lean 检查。[二次多项式实例](PiE/Quadratic.lean) 目前在应用该引理时出现有理数到实数的类型不匹配，整个项目尚未构建通过。原命题仍待证明。
+原命题和等价判据在 [PiE.lean](PiE.lean)。[整数证书引理](PiE/IntegerCertificate.lean) 已通过 Lean 检查。[二次多项式实例](PiE/Quadratic.lean) 中的有理数区间已能用于该引理，Lean 也接受了矩阵左逆和首列非负的证明。`lake build` 目前停在最后一个条件：对六行分别证明误差总和乘以 480 小于 1。原命题仍待证明。
 
 ## 本地构建
 
