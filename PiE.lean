@@ -1,6 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.RingTheory.AlgebraicIndependent.Defs
+import PiE.Quadratic
 
 namespace PiE
 

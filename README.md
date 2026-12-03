@@ -8,8 +8,9 @@
 | --- | --- | --- |
 | `PiE.Independent` | π 和 e 在 ℚ 上代数独立 | 已定义，待证明 |
 | `PiE.independent_iff` | 上述命题等价于多项式判据 | 已证明 |
+| `PiE.affine_relation_eq_zero_of_certificate` | 若整数近似矩阵有整数左逆，且每行的误差总和乘以系数上界小于 1，则范围内的整数关系只能是零关系 | 已证明 |
 
-两个声明都在 [PiE.lean](PiE.lean)。目前缺少的是排除任意非零二元多项式关系的论证。
+原命题和等价判据在 [PiE.lean](PiE.lean)。[整数证书引理](PiE/IntegerCertificate.lean) 已通过 Lean 检查。[二次多项式实例](PiE/Quadratic.lean) 目前在应用该引理时出现有理数到实数的类型不匹配，整个项目尚未构建通过。原命题仍待证明。
 
 ## 本地构建
 
