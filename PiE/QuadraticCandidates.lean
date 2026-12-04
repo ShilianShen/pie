@@ -47,4 +47,53 @@ set_option maxRecDepth 16384 in
 theorem length_heightFilteredResiduals1035 : heightFilteredResiduals1035.length = 27 := by
   decide +kernel
 
+-- Coefficients of P(X+3,Y+2), in the same monomial order as quadraticTerms.
+private def translated (c : Fin 6 → ℤ) : Fin 6 → ℤ :=
+  ![c 0 + 3*c 1 + 2*c 2 + 9*c 3 + 6*c 4 + 4*c 5,
+    c 1 + 6*c 3 + 2*c 4, c 2 + 3*c 4 + 4*c 5, c 3, c 4, c 5]
+
+private noncomputable def shiftedValue (k : Fin 6 → ℤ) : ℝ :=
+  k 0 + ∑ j : Fin 5, (k j.succ : ℝ) * quadraticTerms (Real.pi - 3) (Real.exp 1 - 2) j
+
+private def lowerBound (k : Fin 6 → ℤ) : ℚ :=
+  k 0 + ∑ j : Fin 5, min ((k j.succ : ℚ) * shiftedTermsLo j) (k j.succ * shiftedTermsHi j)
+
+private theorem lowerBound_le (k : Fin 6 → ℤ) : (lowerBound k : ℝ) ≤ shiftedValue k := by
+  simp only [lowerBound, shiftedValue, Rat.cast_add, Rat.cast_sum, Rat.cast_min,
+    Rat.cast_mul, Rat.cast_intCast]
+  apply add_le_add le_rfl
+  apply Finset.sum_le_sum
+  intro j _
+  rcases le_total 0 (k j.succ : ℝ) with h | h
+  · exact (min_le_left _ _).trans (mul_le_mul_of_nonneg_left (shiftedTerms_bounds j).1 h)
+  · exact (min_le_right _ _).trans (mul_le_mul_of_nonpos_left (shiftedTerms_bounds j).2 h)
+
+set_option maxRecDepth 16384 in
+private theorem candidateSigns :
+    heightFilteredResiduals1035.all (fun z =>
+      let c := quadraticReconstruction.mulVec z
+      decide (c = 0 ∨ 0 < lowerBound (translated c) ∨ 0 < lowerBound (-translated c))) = true := by
+  decide +kernel
+
+/-- Every integer polynomial of total degree at most two with nonconstant
+coefficients of absolute value at most 1035 is nonzero at (π,e) unless it is zero. -/
+theorem quadratic_relation_1035 (c : Fin 6 → ℤ)
+    (hc : ∀ j : Fin 5, |c j.succ| ≤ 1035)
+    (hz : (c 0 : ℝ) + ∑ j : Fin 5, (c j.succ : ℝ) * quadraticTerms Real.pi (Real.exp 1) j = 0) :
+    c = 0 := by
+  have hshift : shiftedValue (translated c) = 0 := by
+    simp [shiftedValue, translated, quadraticTerms, Fin.sum_univ_succ] at hz ⊢
+    linear_combination hz
+  obtain ⟨z, hmem, rfl⟩ := mem_heightFilteredResiduals1035 c hc hz
+  rcases of_decide_eq_true (List.all_eq_true.mp candidateSigns z hmem) with h | h | h
+  · exact h
+  · have hle := lowerBound_le (translated (quadraticReconstruction.mulVec z))
+    rw [hshift] at hle
+    exact False.elim (h.not_ge (by exact_mod_cast hle))
+  · have hneg : shiftedValue (-(translated (quadraticReconstruction.mulVec z))) = 0 := by
+      simpa [shiftedValue, Finset.sum_neg_distrib, add_comm] using congrArg Neg.neg hshift
+    have hle := lowerBound_le (-translated (quadraticReconstruction.mulVec z))
+    rw [hneg] at hle
+    exact False.elim (h.not_ge (by exact_mod_cast hle))
+
 end PiE

@@ -110,30 +110,51 @@ theorem quadratic_box_has_root_1035 :
   · exact intermediate_value_Ioo' (by norm_num [expLo, expHi])
       (f := f) (by fun_prop) hsign
 
+private def expLower : ℚ := 2.71828182845904523536
+
+private theorem expLower_le : (expLower : ℝ) ≤ Real.exp 1 := by
+  apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 23)
+  norm_num [expLower, Finset.sum_range_succ, Nat.factorial]
+
 /-- The height-1035 polynomial that changes sign in the coarse rectangle is
 strictly negative at the actual pair. Only the lower bound on e is refined. -/
 theorem quadratic_1035_at_pi_exp_neg :
     5286 + 570*Real.pi - 1035*Real.exp 1 + 855*Real.pi^2
       - 655*Real.pi*Real.exp 1 - 962*(Real.exp 1)^2 < 0 := by
   let f (x y : ℝ) := 5286 + 570*x - 1035*y + 855*x^2 - 655*x*y - 962*y^2
-  let b : ℝ := 2.71828182845904523536
+  let b : ℝ := expLower
   let u : ℝ := 3.14159265358979323847
-  have hb : b ≤ Real.exp 1 := by
-    apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 23)
-    norm_num [b, Finset.sum_range_succ, Nat.factorial]
+  have hb : b ≤ Real.exp 1 := expLower_le
   have hu : Real.pi ≤ u := Real.pi_lt_d20.le
   change f Real.pi (Real.exp 1) < 0
   calc
     f Real.pi (Real.exp 1) ≤ f Real.pi b := by
       have h : 0 ≤ 1035 + 655*Real.pi + 962*(Real.exp 1 + b) := by
-        dsimp [b]; positivity
+        dsimp [b, expLower]; positivity
       dsimp [f]
       nlinarith only [mul_nonneg (sub_nonneg.mpr hb) h]
     _ ≤ f u b := by
       have h : 0 ≤ 570 + 855*(u + Real.pi) - 655*b := by
-        dsimp [u, b]; linarith [Real.pi_pos]
+        dsimp [u, b, expLower]; linarith [Real.pi_pos]
       dsimp [f]
       nlinarith only [mul_nonneg (sub_nonneg.mpr hu) h]
-    _ < 0 := by norm_num [f, u, b]
+    _ < 0 := by norm_num [f, u, b, expLower]
+
+/-- Lower and upper bounds for the five monomials after translating the origin to (3,2). -/
+def shiftedTermsLo := quadraticTerms (piLo - 3) (expLower - 2)
+def shiftedTermsHi := quadraticTerms (piHi - 3) (expHi - 2)
+
+theorem shiftedTerms_bounds (j : Fin 5) :
+    (shiftedTermsLo j : ℝ) ≤ quadraticTerms (Real.pi - 3) (Real.exp 1 - 2) j ∧
+    quadraticTerms (Real.pi - 3) (Real.exp 1 - 2) j ≤ (shiftedTermsHi j : ℝ) := by
+  have hp := (quadratic_box 0)
+  have he := (quadratic_box 1).2
+  simp [quadraticTerms] at hp he
+  simp only [shiftedTermsLo, shiftedTermsHi, cast_terms, Rat.cast_sub, Rat.cast_ofNat]
+  constructor
+  · exact terms_mono (by norm_num [piLo]) (by norm_num [expLower])
+      (sub_le_sub_right hp.1 _) (sub_le_sub_right expLower_le _) j
+  · exact terms_mono (sub_nonneg.mpr Real.pi_gt_three.le) (sub_nonneg.mpr Real.exp_one_gt_two.le)
+      (sub_le_sub_right hp.2 _) (sub_le_sub_right he _) j
 
 end PiE
