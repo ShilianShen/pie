@@ -103,4 +103,29 @@ theorem exp_factorial_error (n : ℕ) :
         mul_le_mul_of_nonneg_left (by linarith only [hupper]) hfac.le
       _ = _ := by field_simp; ring
 
+/-- The last summand contributes 1 when passing to the next factorial denominator. -/
+theorem expFactorialNumerator_succ (n : ℕ) :
+    expFactorialNumerator (n + 1) = (n + 1) * expFactorialNumerator n + 1 := by
+  unfold expFactorialNumerator
+  rw [Finset.sum_range_succ, Nat.div_self (Nat.factorial_pos _), Finset.mul_sum]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k hk
+  rw [Nat.factorial_succ, Nat.mul_div_assoc _
+    (Nat.factorial_dvd_factorial (Finset.mem_range_succ_iff.mp hk))]
+
+/-- Three consecutive rows (k!, p k, expFactorialNumerator k), starting at n. -/
+def factorialApproxMatrix (p : ℕ → ℤ) (n : ℕ) : Matrix (Fin 3) (Fin 3) ℤ :=
+  fun i =>
+    let k := n + i.val
+    ![(k.factorial : ℤ), p k, (expFactorialNumerator k : ℤ)]
+
+/-- The determinant compares two successive integer differences in the middle column. -/
+theorem det_factorialApproxMatrix (p : ℕ → ℤ) (n : ℕ) :
+    (factorialApproxMatrix p n).det = (n.factorial : ℤ) *
+      ((p (n + 1) - (n + 1 : ℤ) * p n) - (p (n + 2) - (n + 2 : ℤ) * p (n + 1))) := by
+  rw [Matrix.det_fin_three]
+  simp [factorialApproxMatrix, Nat.factorial_succ, expFactorialNumerator_succ]
+  ring
+
 end PiE
