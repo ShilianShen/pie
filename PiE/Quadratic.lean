@@ -75,4 +75,45 @@ theorem quadratic_relation_480 (c : Fin 6 → ℤ)
     fin_cases i <;> norm_num [Fin.sum_univ_succ, rowError, rows, quadraticTerms,
       piLo, piHi, expLo, expHi, max_def]
 
+/-- A nonzero quadratic of nonconstant coefficient height 1035 has a root
+strictly inside the same rectangle used by the height-480 certificate. -/
+theorem quadratic_box_has_root_1035 :
+    ∃ x ∈ Set.Ioo (piLo : ℝ) (piHi : ℝ), ∃ y ∈ Set.Ioo (expLo : ℝ) (expHi : ℝ),
+      5286 + 570*x - 1035*y + 855*x^2 - 655*x*y - 962*y^2 = 0 := by
+  let x : ℝ := (piLo + piHi : ℝ) / 2
+  let f (y : ℝ) := 5286 + 570*x - 1035*y + 855*x^2 - 655*x*y - 962*y^2
+  have hsign : 0 ∈ Set.Ioo (f expHi) (f expLo) := by
+    constructor <;> norm_num [f, x, piLo, piHi, expLo, expHi]
+  refine ⟨x, ⟨?_, ?_⟩, ?_⟩
+  · norm_num [x, piLo, piHi]
+  · norm_num [x, piLo, piHi]
+  · exact intermediate_value_Ioo' (by norm_num [expLo, expHi])
+      (f := f) (by fun_prop) hsign
+
+/-- The height-1035 polynomial that changes sign in the coarse rectangle is
+strictly negative at the actual pair. Only the lower bound on e is refined. -/
+theorem quadratic_1035_at_pi_exp_neg :
+    5286 + 570*Real.pi - 1035*Real.exp 1 + 855*Real.pi^2
+      - 655*Real.pi*Real.exp 1 - 962*(Real.exp 1)^2 < 0 := by
+  let f (x y : ℝ) := 5286 + 570*x - 1035*y + 855*x^2 - 655*x*y - 962*y^2
+  let b : ℝ := 2.71828182845904523536
+  let u : ℝ := 3.14159265358979323847
+  have hb : b ≤ Real.exp 1 := by
+    apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) 23)
+    norm_num [b, Finset.sum_range_succ, Nat.factorial]
+  have hu : Real.pi ≤ u := Real.pi_lt_d20.le
+  change f Real.pi (Real.exp 1) < 0
+  calc
+    f Real.pi (Real.exp 1) ≤ f Real.pi b := by
+      have h : 0 ≤ 1035 + 655*Real.pi + 962*(Real.exp 1 + b) := by
+        dsimp [b]; positivity
+      dsimp [f]
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hb) h]
+    _ ≤ f u b := by
+      have h : 0 ≤ 570 + 855*(u + Real.pi) - 655*b := by
+        dsimp [u, b]; linarith [Real.pi_pos]
+      dsimp [f]
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hu) h]
+    _ < 0 := by norm_num [f, u, b]
+
 end PiE
