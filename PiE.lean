@@ -1,4 +1,5 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Algebra.Order.Round
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.RingTheory.AlgebraicIndependent.Basic
@@ -127,5 +128,52 @@ theorem det_factorialApproxMatrix (p : ℕ → ℤ) (n : ℕ) :
   rw [Matrix.det_fin_three]
   simp [factorialApproxMatrix, Nat.factorial_succ, expFactorialNumerator_succ]
   ring
+
+/-- Nearest integer to n! x, with half-integers rounded upwards. -/
+noncomputable def factorialRound (x : ℝ) (n : ℕ) : ℤ := round (n.factorial * x)
+
+/-- A constant difference from N onwards determines x - d e as an explicit rational. -/
+theorem sub_mul_exp_eq_rat_of_constant_diff (x : ℝ) (N : ℕ) (d : ℤ)
+    (hd : ∀ n ≥ N, factorialRound x (n + 1) - (n + 1 : ℤ) * factorialRound x n = d) :
+    x - d * Real.exp 1 =
+      (((factorialRound x N - d * (expFactorialNumerator N : ℤ) : ℤ) : ℚ) / N.factorial : ℚ) := by
+  let a : ℚ := ((factorialRound x N - d * (expFactorialNumerator N : ℤ) : ℤ) : ℚ) / N.factorial
+  change x - d * Real.exp 1 = (a : ℝ)
+  have htail (n : ℕ) (hn : N ≤ n) :
+      (factorialRound x n : ℝ) - d * expFactorialNumerator n = n.factorial * (a : ℝ) := by
+    induction n, hn using Nat.le_induction with
+    | base => dsimp [a]; push_cast; field_simp
+    | succ n hn ih =>
+      have hstep : (factorialRound x (n + 1) : ℝ) - (n + 1 : ℝ) * factorialRound x n = d := by
+        exact_mod_cast hd n hn
+      rw [expFactorialNumerator_succ, Nat.factorial_succ]
+      push_cast
+      linear_combination hstep + ((n : ℝ) + 1) * ih
+  by_contra hne
+  let δ := x - d * Real.exp 1 - (a : ℝ)
+  have hδ : 0 < |δ| := abs_pos.mpr (sub_ne_zero.mpr hne)
+  obtain ⟨m, hm⟩ := exists_nat_gt ((1 / 2 + |(d : ℝ)| * 2) / |δ|)
+  let n := max m N
+  have hmn : m ≤ n.factorial := (Nat.le_max_left m N).trans n.self_le_factorial
+  have hlarge := (div_lt_iff₀ hδ).mp (hm.trans_le (show (m : ℝ) ≤ n.factorial by exact_mod_cast hmn))
+  have he := exp_factorial_error n
+  have herr : |(n.factorial : ℝ) * Real.exp 1 - expFactorialNumerator n| ≤ 2 := by
+    rw [abs_of_pos he.1]
+    apply he.2.trans
+    apply (div_le_iff₀ (by positivity)).2
+    nlinarith [sq_nonneg (n : ℝ), Nat.cast_nonneg (α := ℝ) n]
+  have hid : (n.factorial : ℝ) * δ =
+      (n.factorial * x - factorialRound x n) -
+        d * (n.factorial * Real.exp 1 - expFactorialNumerator n) := by
+    dsimp only [δ]
+    linear_combination htail n (Nat.le_max_right m N)
+  apply hlarge.not_ge
+  calc
+    (n.factorial : ℝ) * |δ| = |(n.factorial : ℝ) * δ| := by rw [abs_mul, Nat.abs_cast]
+    _ ≤ 1 / 2 + |(d : ℝ)| * 2 := by
+      rw [hid, sub_eq_add_neg]
+      refine (abs_add_le _ _).trans ?_
+      rw [abs_neg, abs_mul]
+      exact add_le_add (abs_sub_round _) (mul_le_mul_of_nonneg_left herr (abs_nonneg _))
 
 end PiE
