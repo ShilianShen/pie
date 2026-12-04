@@ -52,13 +52,18 @@ private def rows : Matrix (Fin 6) (Fin 6) ℤ := !![
   6062998421022562, 19047471298210997, 16480938433841514, 59839395899922110, 51776395108022173, 44799835460663664;
   980495309157372, 3080316860128053, 2665262581771818, 9677100818507070, 8373169346782109, 7244934844102173]
 
-private def inverseRows : Matrix (Fin 6) (Fin 6) ℤ := !![
+/-- Recovers the six integer polynomial coefficients from their certificate row products. -/
+def quadraticReconstruction : Matrix (Fin 6) (Fin 6) ℤ := !![
   15503, -15480, -11552, -10341, 7334, -2860;
   102, -341, 258, -1351, 101, 330;
   -1115, 1493, -1077, 100, 87, 545;
   -676, 179, 391, 820, -334, 700;
   306, 993, 1038, 609, -606, -268;
   -1182, 304, 128, 138, 79, -579]
+
+private theorem reconstruction_mul_rows : quadraticReconstruction * rows = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> decide
 
 /-- No nonzero integer quadratic of coefficient height at most 480 on its
 nonconstant terms vanishes at (π,e). There is no bound on the constant. -/
@@ -67,13 +72,28 @@ theorem quadratic_relation_480 (c : Fin 6 → ℤ)
     (hz : (c 0 : ℝ) + ∑ j : Fin 5, (c j.succ : ℝ) * quadraticTerms Real.pi (Real.exp 1) j = 0) :
     c = 0 := by
   refine affine_relation_eq_zero_of_certificate _ (quadraticTerms piLo expLo)
-    (quadraticTerms piHi expHi) 480 rows inverseRows ?_ quadratic_box ?_ ?_ c hc hz
-  · ext i j
-    fin_cases i <;> fin_cases j <;> decide
+    (quadraticTerms piHi expHi) 480 rows quadraticReconstruction reconstruction_mul_rows
+    quadratic_box ?_ ?_ c hc hz
   · decide
   · intro i
     fin_cases i <;> norm_num [Fin.sum_univ_succ, rowError, rows, quadraticTerms,
       piLo, piHi, expLo, expHi, max_def]
+
+/-- The row products of a height-1035 relation lie in a box of size 3^5 * 5.
+Each vector in the box determines at most one coefficient vector, constant included. -/
+theorem quadratic_candidates_1035 (c : Fin 6 → ℤ)
+    (hc : ∀ j : Fin 5, |c j.succ| ≤ 1035)
+    (hz : (c 0 : ℝ) + ∑ j : Fin 5, (c j.succ : ℝ) * quadraticTerms Real.pi (Real.exp 1) j = 0) :
+    ∃ z : Fin 6 → ℤ, c = quadraticReconstruction.mulVec z ∧
+      ∀ i, |z i| < (if i = 4 then 3 else 2) := by
+  refine ⟨rows.mulVec c, ?_, ?_⟩
+  · rw [Matrix.mulVec_mulVec, reconstruction_mul_rows, Matrix.one_mulVec]
+  · intro i
+    refine relation_row_abs_lt _ (quadraticTerms piLo expLo) (quadraticTerms piHi expHi)
+      1035 _ rows i quadratic_box ?_ ?_ c hc hz
+    · fin_cases i <;> decide
+    · fin_cases i <;> norm_num [Fin.sum_univ_succ, rowError, rows, quadraticTerms,
+        piLo, piHi, expLo, expHi, max_def]
 
 /-- A nonzero quadratic of nonconstant coefficient height 1035 has a root
 strictly inside the same rectangle used by the height-480 certificate. -/
