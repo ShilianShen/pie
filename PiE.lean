@@ -69,4 +69,38 @@ theorem det_eq_zero_of_affine_relation {x y ε : ℝ}
         (mul_le_mul_of_nonneg_right (hy i) (abs_nonneg _))
     _ < 1 := by simpa only [mul_add] using hbudget
 
+/-- Integer numerator obtained by truncating the series for e after 1/n!. -/
+def expFactorialNumerator (n : ℕ) : ℕ :=
+  ∑ k ∈ Finset.range (n + 1), n.factorial / k.factorial
+
+/-- For denominator n!, the signed error is positive and tends to zero with n. -/
+theorem exp_factorial_error (n : ℕ) :
+    0 < (n.factorial : ℝ) * Real.exp 1 - expFactorialNumerator n ∧
+      (n.factorial : ℝ) * Real.exp 1 - expFactorialNumerator n ≤
+        (n + 2 : ℝ) / (n + 1 : ℝ) ^ 2 := by
+  let S := ∑ k ∈ Finset.range (n + 1), (1 : ℝ) / k.factorial
+  have hfac : (0 : ℝ) < n.factorial := by positivity
+  have hnum : (expFactorialNumerator n : ℝ) = n.factorial * S := by
+    simp only [expFactorialNumerator, Nat.cast_sum, S, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro k hk
+    rw [Nat.cast_div_charZero (Nat.factorial_dvd_factorial (Finset.mem_range_succ_iff.mp hk))]
+    simp [div_eq_mul_inv]
+  have hnext : S + 1 / ((n + 1).factorial : ℝ) ≤ Real.exp 1 := by
+    simpa only [S, Finset.sum_range_succ (n := n + 1), one_pow] using
+      Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) (n + 1 + 1)
+  have hupper := Real.exp_bound' (x := 1) (by norm_num) le_rfl (Nat.succ_pos n)
+  simp only [one_pow, one_mul, Nat.factorial_succ, Nat.cast_mul, Nat.cast_succ] at hupper
+  change Real.exp 1 ≤ S + _ at hupper
+  rw [hnum, ← mul_sub]
+  constructor
+  · apply mul_pos hfac
+    have : (0 : ℝ) < 1 / (n + 1).factorial := by positivity
+    linarith
+  · calc
+      _ ≤ (n.factorial : ℝ) * (((n + 1 : ℝ) + 1) /
+            (((n + 1 : ℝ) * n.factorial) * (n + 1 : ℝ))) :=
+        mul_le_mul_of_nonneg_left (by linarith only [hupper]) hfac.le
+      _ = _ := by field_simp; ring
+
 end PiE
