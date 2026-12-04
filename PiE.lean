@@ -176,4 +176,52 @@ theorem sub_mul_exp_eq_rat_of_constant_diff (x : ℝ) (N : ℕ) (d : ℤ)
       rw [abs_neg, abs_mul]
       exact add_le_add (abs_sub_round _) (mul_le_mul_of_nonneg_left herr (abs_nonneg _))
 
+/-- Clearing the rational denominator and rounding the exponential tail gives
+the constant difference d for every n ≥ max(q.den, 2|d|). -/
+theorem constant_diff_of_sub_mul_exp_eq_rat (x : ℝ) (d : ℤ) (q : ℚ)
+    (hx : x - d * Real.exp 1 = (q : ℝ)) (n : ℕ) (hn : max q.den (2 * d.natAbs) ≤ n) :
+    factorialRound x (n + 1) - (n + 1 : ℤ) * factorialRound x n = d := by
+  have hround (k : ℕ) (hk : max q.den (2 * d.natAbs) ≤ k) :
+      (factorialRound x k : ℝ) = k.factorial * (q : ℝ) + d * expFactorialNumerator k := by
+    have hdiv := Nat.dvd_factorial q.pos ((le_max_left _ _).trans hk)
+    let z : ℤ := ((k.factorial / q.den : ℕ) : ℤ) * q.num + d * expFactorialNumerator k
+    have hz : (z : ℝ) = k.factorial * (q : ℝ) + d * expFactorialNumerator k := by
+      simp only [z, Int.cast_add, Int.cast_mul, Int.cast_natCast,
+        Nat.cast_div_charZero hdiv, Rat.cast_def]
+      ring
+    have hd : 2 * |(d : ℝ)| ≤ k := by
+      have hnat := (le_max_right q.den (2 * d.natAbs)).trans hk
+      simpa [Nat.cast_natAbs] using (show ((2 * d.natAbs : ℕ) : ℝ) ≤ k by exact_mod_cast hnat)
+    have he := exp_factorial_error k
+    have hclose : |(k.factorial : ℝ) * x - z| < 1 / 2 := by
+      have herr : (k.factorial : ℝ) * x - z =
+          d * (k.factorial * Real.exp 1 - expFactorialNumerator k) := by
+        rw [hz]
+        linear_combination (k.factorial : ℝ) * hx
+      rw [herr, abs_mul, abs_of_pos he.1]
+      apply (mul_le_mul_of_nonneg_left he.2 (abs_nonneg (d : ℝ))).trans_lt
+      rw [← mul_div_assoc, div_lt_iff₀ (by positivity)]
+      nlinarith [mul_le_mul_of_nonneg_right hd (show 0 ≤ (k + 2 : ℝ) by positivity)]
+    have hp : factorialRound x k = z := by
+      apply round_eq_iff.mpr
+      obtain ⟨hl, hu⟩ := abs_lt.mp hclose
+      constructor <;> linarith
+    rw [hp, hz]
+  suffices h : (factorialRound x (n + 1) : ℝ) - (n + 1 : ℝ) * factorialRound x n = d by
+    exact_mod_cast h
+  rw [hround (n + 1) (hn.trans (Nat.le_succ n)), hround n hn, Nat.factorial_succ,
+    expFactorialNumerator_succ]
+  push_cast
+  ring
+
+/-- Eventual constancy with value d characterizes x ∈ ℚ + d e. -/
+theorem eventually_constant_diff_iff (x : ℝ) (d : ℤ) :
+    (∃ N : ℕ, ∀ n ≥ N, factorialRound x (n + 1) - (n + 1 : ℤ) * factorialRound x n = d) ↔
+      ∃ q : ℚ, x - d * Real.exp 1 = (q : ℝ) := by
+  constructor
+  · rintro ⟨N, hN⟩
+    exact ⟨_, sub_mul_exp_eq_rat_of_constant_diff x N d hN⟩
+  · rintro ⟨q, hq⟩
+    exact ⟨_, constant_diff_of_sub_mul_exp_eq_rat x d q hq⟩
+
 end PiE

@@ -14,6 +14,7 @@
 | `PiE.exp_factorial_error` | 对每个自然数 n，显式整数 rₙ 满足 0 < n! e − rₙ ≤ (n+2)/(n+1)² | 已证明 |
 | `PiE.det_factorialApproxMatrix` | 设 dₙ = pₙ₊₁ − (n+1)pₙ，三个连续整数行 (k!, pₖ, rₖ) 的行列式等于 n!(dₙ − dₙ₊₁) | 已证明 |
 | `PiE.sub_mul_exp_eq_rat_of_constant_diff` | pₙ 取最接近 n!x 的整数。若从 N 起所有 dₙ 均等于同一整数 d，则 $x-de=(p_N-d r_N)/N!$ | 已证明（含所列假设） |
+| `PiE.constant_diff_of_sub_mul_exp_eq_rat`、`PiE.eventually_constant_diff_iff` | 对每个整数 d，差值 dₙ 最终恒等于 d 当且仅当 x − de 为有理数。逆向给出显式起点 | 已证明 |
 | `PiE.quadratic_relation_480` | 总次数至多 2、每个非常数项的整数系数绝对值至多 480、常数项为任意整数时，只有零多项式在 (π, e) 处取零 | 已证明 |
 | `PiE.quadratic_box_has_root_1035` | 现有 π、e 区间的矩形内部，存在一个点，使某个非常数项系数绝对值最大为 1035 的非零整系数二次多项式取零 | 已证明 |
 | `PiE.quadratic_1035_at_pi_exp_neg` | 上一行的具体多项式在 (π, e) 处严格小于零 | 已证明 |
@@ -51,7 +52,14 @@ $$
 \pi-de=\frac{p_N-d r_N}{N!}.
 $$
 
-下一个小任务是验证逆向推论，即由 π − de 为有理数、d 为整数，能否推出 dₙ 最终恒等于 d。对于任意精度下的满秩问题，仍需在同一组连续三行上同时控制 π、e 的误差并证明 dₙ ≠ dₙ₊₁。
+逆向推论也已验证。设 x − de = a/b，其中 a/b 为最简分数，b > 0，d 为整数。对每个 $n\ge\max(b,2|d|)$，b 整除 n!，所以 $z_n=n!a/b+d r_n$ 是整数。由指数余项界，
+
+$$
+|n!x-z_n|\le |d|\frac{n+2}{(n+1)^2}
+\le \frac{n(n+2)}{2(n+1)^2}<\frac12.
+$$
+
+因此最近整数 pₙ 恰等于 zₙ，代入递推式即得 dₙ = d。取 x = π，这就刻画了 π − de 为有理数的情形。下一个小任务是取 x = mπ（m 为正整数），检查这一判据怎样覆盖 π、e 系数均为任意非零整数的一次关系。对于任意精度下的满秩问题，仍需在同一组连续三行上同时控制两列误差并证明 dₙ ≠ dₙ₊₁。
 
 ## 本地构建
 
