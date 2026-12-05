@@ -1,3 +1,5 @@
+**下一个任务由 GPT-6.2 Astra Ultra 模型执行**。从一个具体的 π 级数出发，尝试构造使 $(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$ 趋于零的子列。若所选级数给不出这样的子列，记录在哪一个分母或余项估计处受阻。
+
 # π 与 e 的代数独立性
 
 本项目用 Lean 4 和 mathlib 研究一个具体命题：对任意二元有理系数多项式 `P`，若 `P(π, e) = 0`，则 `P = 0`。其中 `e = Real.exp 1`。
@@ -16,6 +18,7 @@
 | `PiE.sub_mul_exp_eq_rat_of_constant_diff` | pₙ 取最接近 n!x 的整数。若从 N 起所有 dₙ 均等于同一整数 d，则 $x-de=(p_N-d r_N)/N!$ | 已证明（含所列假设） |
 | `PiE.constant_diff_of_sub_mul_exp_eq_rat`、`PiE.eventually_constant_diff_iff` | 对每个整数 d，差值 dₙ 最终恒等于 d 当且仅当 x − de 为有理数。逆向给出显式起点 | 已证明 |
 | `PiE.mixed_affine_relation_iff_scaled_constant_diff` | 存在 b、c 均非零的整系数关系 a + bx + ce = 0，当且仅当某个正整数倍 mx 的阶乘取整差值最终恒等于某个非零整数 | 已证明 |
+| `PiE.factorialRound_error_lower_of_relation` | 若 m 为正整数、d 为整数且 mx − de 为有理数，则从显式起点起，n!x 的最近整数误差至少为 $\lvert d\rvert/(m(n+1))$ | 已证明（含所列假设） |
 | `PiE.quadratic_relation_480` | 总次数至多 2、每个非常数项的整数系数绝对值至多 480、常数项为任意整数时，只有零多项式在 (π, e) 处取零 | 已证明 |
 | `PiE.quadratic_box_has_root_1035` | 现有 π、e 区间的矩形内部，存在一个点，使某个非常数项系数绝对值最大为 1035 的非零整系数二次多项式取零 | 已证明 |
 | `PiE.quadratic_1035_at_pi_exp_neg` | 上一行的具体多项式在 (π, e) 处严格小于零 | 已证明 |
@@ -64,7 +67,15 @@ $$
 
 要覆盖任意非零整数系数 b、c，令 $p_n(m)$ 为最接近 $n!m\pi$ 的整数。若 $a+b\pi+ce=0$，把整条关系乘以适当的符号，使 π 的系数为正，就得到 $m\pi-de\in\mathbb Z$，其中 $m=|b|>0$、$d\ne0$。反过来，若 $p_{n+1}(m)-(n+1)p_n(m)$ 最终恒等于非零整数 d，可将 $m\pi-de$ 写成正分母的分数 $u/v$，从而得到整系数关系 $-u+(vm)\pi-(vd)e=0$。因此，要排除全部混合一次关系，还需对每个正整数 m 排除这种稳定情形。
 
-下一个小任务是在 $m>0$、$d\ne0$ 且 $m\pi-de\in\mathbb Q$ 的假设下，证明对所有充分大的 n，$n!\pi$ 到最近整数的距离至少为 $|d|/(m(n+1))$。
+设 $m\pi-de=q\in\mathbb Q$，其中 m 为正整数、d 为整数，b 为 q 的最简正分母。Lean 已证明，对每个 $n\ge\max(b,2|d|)$，
+
+$$
+\operatorname{dist}(n!\pi,\mathbb Z)\ \ge\ \frac{|d|}{m(n+1)}.
+$$
+
+在这个范围内，$n!m\pi$ 的最近整数是 $n!q+d r_n$，两者的距离等于 $|d|(n!e-r_n)$。指数级数余项首项给出 $n!e-r_n\ge 1/(n+1)$。另一方面，把离 $n!\pi$ 最近的整数乘以 m，得到 $n!m\pi$ 的一个整数候选，故放大后的最近整数距离至多为原距离的 m 倍。
+
+这样，任何混合一次关系都会给 $(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$ 一个最终成立的正下界 $|d|/m$。若能为 π 构造一列趋于无穷的指标，使该量趋于零，就能排除全部混合一次关系。这一子列的存在性仍待证明。
 
 ## 本地构建
 

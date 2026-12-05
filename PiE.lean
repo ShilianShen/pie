@@ -176,37 +176,40 @@ theorem sub_mul_exp_eq_rat_of_constant_diff (x : ℝ) (N : ℕ) (d : ℤ)
       rw [abs_neg, abs_mul]
       exact add_le_add (abs_sub_round _) (mul_le_mul_of_nonneg_left herr (abs_nonneg _))
 
+private theorem factorialRound_eq_of_sub_mul_exp_eq_rat (x : ℝ) (d : ℤ) (q : ℚ)
+    (hx : x - d * Real.exp 1 = (q : ℝ)) (k : ℕ) (hk : max q.den (2 * d.natAbs) ≤ k) :
+    (factorialRound x k : ℝ) = k.factorial * (q : ℝ) + d * expFactorialNumerator k := by
+  have hdiv := Nat.dvd_factorial q.pos ((le_max_left _ _).trans hk)
+  let z : ℤ := ((k.factorial / q.den : ℕ) : ℤ) * q.num + d * expFactorialNumerator k
+  have hz : (z : ℝ) = k.factorial * (q : ℝ) + d * expFactorialNumerator k := by
+    simp only [z, Int.cast_add, Int.cast_mul, Int.cast_natCast,
+      Nat.cast_div_charZero hdiv, Rat.cast_def]
+    ring
+  have hd : 2 * |(d : ℝ)| ≤ k := by
+    have hnat := (le_max_right q.den (2 * d.natAbs)).trans hk
+    simpa [Nat.cast_natAbs] using (show ((2 * d.natAbs : ℕ) : ℝ) ≤ k by exact_mod_cast hnat)
+  have he := exp_factorial_error k
+  have hclose : |(k.factorial : ℝ) * x - z| < 1 / 2 := by
+    have herr : (k.factorial : ℝ) * x - z =
+        d * (k.factorial * Real.exp 1 - expFactorialNumerator k) := by
+      rw [hz]
+      linear_combination (k.factorial : ℝ) * hx
+    rw [herr, abs_mul, abs_of_pos he.1]
+    apply (mul_le_mul_of_nonneg_left he.2 (abs_nonneg (d : ℝ))).trans_lt
+    rw [← mul_div_assoc, div_lt_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_right hd (show 0 ≤ (k + 2 : ℝ) by positivity)]
+  have hp : factorialRound x k = z := by
+    apply round_eq_iff.mpr
+    obtain ⟨hl, hu⟩ := abs_lt.mp hclose
+    constructor <;> linarith
+  rw [hp, hz]
+
 /-- Clearing the rational denominator and rounding the exponential tail gives
 the constant difference d for every n ≥ max(q.den, 2|d|). -/
 theorem constant_diff_of_sub_mul_exp_eq_rat (x : ℝ) (d : ℤ) (q : ℚ)
     (hx : x - d * Real.exp 1 = (q : ℝ)) (n : ℕ) (hn : max q.den (2 * d.natAbs) ≤ n) :
     factorialRound x (n + 1) - (n + 1 : ℤ) * factorialRound x n = d := by
-  have hround (k : ℕ) (hk : max q.den (2 * d.natAbs) ≤ k) :
-      (factorialRound x k : ℝ) = k.factorial * (q : ℝ) + d * expFactorialNumerator k := by
-    have hdiv := Nat.dvd_factorial q.pos ((le_max_left _ _).trans hk)
-    let z : ℤ := ((k.factorial / q.den : ℕ) : ℤ) * q.num + d * expFactorialNumerator k
-    have hz : (z : ℝ) = k.factorial * (q : ℝ) + d * expFactorialNumerator k := by
-      simp only [z, Int.cast_add, Int.cast_mul, Int.cast_natCast,
-        Nat.cast_div_charZero hdiv, Rat.cast_def]
-      ring
-    have hd : 2 * |(d : ℝ)| ≤ k := by
-      have hnat := (le_max_right q.den (2 * d.natAbs)).trans hk
-      simpa [Nat.cast_natAbs] using (show ((2 * d.natAbs : ℕ) : ℝ) ≤ k by exact_mod_cast hnat)
-    have he := exp_factorial_error k
-    have hclose : |(k.factorial : ℝ) * x - z| < 1 / 2 := by
-      have herr : (k.factorial : ℝ) * x - z =
-          d * (k.factorial * Real.exp 1 - expFactorialNumerator k) := by
-        rw [hz]
-        linear_combination (k.factorial : ℝ) * hx
-      rw [herr, abs_mul, abs_of_pos he.1]
-      apply (mul_le_mul_of_nonneg_left he.2 (abs_nonneg (d : ℝ))).trans_lt
-      rw [← mul_div_assoc, div_lt_iff₀ (by positivity)]
-      nlinarith [mul_le_mul_of_nonneg_right hd (show 0 ≤ (k + 2 : ℝ) by positivity)]
-    have hp : factorialRound x k = z := by
-      apply round_eq_iff.mpr
-      obtain ⟨hl, hu⟩ := abs_lt.mp hclose
-      constructor <;> linarith
-    rw [hp, hz]
+  have hround := factorialRound_eq_of_sub_mul_exp_eq_rat x d q hx
   suffices h : (factorialRound x (n + 1) : ℝ) - (n + 1 : ℝ) * factorialRound x n = d by
     exact_mod_cast h
   rw [hround (n + 1) (hn.trans (Nat.le_succ n)), hround n hn, Nat.factorial_succ,
@@ -248,5 +251,33 @@ theorem mixed_affine_relation_iff_scaled_constant_diff (x : ℝ) :
     have h := (eq_div_iff (show (q.den : ℝ) ≠ 0 by exact_mod_cast q.den_nz)).mp hq
     push_cast
     linear_combination h
+
+/-- A rational relation with m x and d e bounds the distance from n! x to the
+nearest integer from below once n clears the denominator and the rounding threshold. -/
+theorem factorialRound_error_lower_of_relation (x : ℝ) (m d : ℤ) (hm : 0 < m) (q : ℚ)
+    (hx : m * x - d * Real.exp 1 = (q : ℝ)) (n : ℕ) (hn : max q.den (2 * d.natAbs) ≤ n) :
+    |(d : ℝ)| / (m * (n + 1 : ℝ)) ≤ |(n.factorial : ℝ) * x - factorialRound x n| := by
+  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+  have htail : 1 ≤ (n + 1 : ℝ) * (n.factorial * Real.exp 1 - expFactorialNumerator n) := by
+    have he := (exp_factorial_error (n + 1)).1
+    rw [Nat.factorial_succ, expFactorialNumerator_succ] at he
+    push_cast at he
+    linarith only [he]
+  have hscaled : (n.factorial : ℝ) * (m * x) - factorialRound (m * x) n =
+      d * (n.factorial * Real.exp 1 - expFactorialNumerator n) := by
+    rw [factorialRound_eq_of_sub_mul_exp_eq_rat _ d q hx n hn]
+    linear_combination (n.factorial : ℝ) * hx
+  have hnear : |(d : ℝ)| * (n.factorial * Real.exp 1 - expFactorialNumerator n) ≤
+      (m : ℝ) * |(n.factorial : ℝ) * x - factorialRound x n| := by
+    calc
+      _ = |(n.factorial : ℝ) * (m * x) - factorialRound (m * x) n| := by
+        rw [hscaled, abs_mul, abs_of_pos (exp_factorial_error n).1]
+      _ ≤ |(n.factorial : ℝ) * (m * x) - ((m * factorialRound x n : ℤ) : ℝ)| :=
+        round_le _ _
+      _ = _ := by
+        rw [Int.cast_mul, mul_left_comm (n.factorial : ℝ), ← mul_sub, abs_mul, abs_of_pos hm']
+  apply (div_le_iff₀ (mul_pos hm' (by positivity))).2
+  nlinarith only [mul_le_mul_of_nonneg_left htail (abs_nonneg (d : ℝ)),
+    mul_le_mul_of_nonneg_right hnear (show 0 ≤ (n + 1 : ℝ) by positivity)]
 
 end PiE
