@@ -282,4 +282,21 @@ theorem factorialRound_error_lower_of_relation (x : ℝ) (m d : ℤ) (hm : 0 < m
   nlinarith only [mul_le_mul_of_nonneg_left htail (abs_nonneg (d : ℝ)),
     mul_le_mul_of_nonneg_right hnear (show 0 ≤ (n + 1 : ℝ) by positivity)]
 
+/-- For the columns 1,Y at the two centers 1,e, no nonzero integer
+multiplier turns the evaluation determinant into an integer. -/
+theorem exp_center_minor_no_integer_multiple (D z : ℤ) (hD : D ≠ 0) :
+    (D : ℝ) * (!![(1 : ℝ), 1; 1, Real.exp 1]).det ≠ z := by
+  intro h
+  simp only [Matrix.det_fin_two_of, one_mul, mul_one] at h
+  let q : ℚ := (z : ℚ) / D + 1
+  have he : Real.exp 1 = (q : ℝ) := by
+    dsimp [q]
+    push_cast
+    apply sub_eq_iff_eq_add.mp
+    apply (eq_div_iff (show (D : ℝ) ≠ 0 by exact_mod_cast hD)).2
+    simpa only [mul_comm] using h
+  -- At x = 0 every factorial difference vanishes. Rational e would force it to be 1.
+  obtain ⟨N, hN⟩ := (eventually_constant_diff_iff 0 1).2 ⟨-q, by simp [he]⟩
+  simpa [factorialRound] using hN N le_rfl
+
 end PiE
