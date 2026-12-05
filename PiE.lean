@@ -224,4 +224,29 @@ theorem eventually_constant_diff_iff (x : ℝ) (d : ℤ) :
   · rintro ⟨q, hq⟩
     exact ⟨_, constant_diff_of_sub_mul_exp_eq_rat x d q hq⟩
 
+/-- A mixed affine integer relation at (x,e) exists exactly when the rounded
+factorial differences for some positive integer multiple of x stabilize at a nonzero integer. -/
+theorem mixed_affine_relation_iff_scaled_constant_diff (x : ℝ) :
+    (∃ a b c : ℤ, b ≠ 0 ∧ c ≠ 0 ∧ (a : ℝ) + b * x + c * Real.exp 1 = 0) ↔
+      ∃ m d : ℤ, 0 < m ∧ d ≠ 0 ∧ ∃ N : ℕ, ∀ n ≥ N,
+        factorialRound (m * x) (n + 1) - (n + 1 : ℤ) * factorialRound (m * x) n = d := by
+  simp_rw [eventually_constant_diff_iff]
+  constructor
+  · rintro ⟨a, b, c, hb, hc, hrel⟩
+    rcases lt_or_gt_of_ne hb with hb | hb
+    · refine ⟨-b, c, neg_pos.mpr hb, hc, (a : ℚ), ?_⟩
+      push_cast
+      linear_combination -hrel
+    · refine ⟨b, -c, hb, neg_ne_zero.mpr hc, (-a : ℚ), ?_⟩
+      push_cast
+      linear_combination hrel
+  · rintro ⟨m, d, hm, hd, q, hq⟩
+    have hden : (q.den : ℤ) ≠ 0 := by exact_mod_cast q.den_nz
+    refine ⟨-q.num, (q.den : ℤ) * m, -((q.den : ℤ) * d),
+      mul_ne_zero hden hm.ne', neg_ne_zero.mpr (mul_ne_zero hden hd), ?_⟩
+    rw [Rat.cast_def] at hq
+    have h := (eq_div_iff (show (q.den : ℝ) ≠ 0 by exact_mod_cast q.den_nz)).mp hq
+    push_cast
+    linear_combination h
+
 end PiE
