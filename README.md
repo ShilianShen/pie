@@ -17,6 +17,7 @@
 | `PiE.constant_diff_of_sub_mul_exp_eq_rat`、`PiE.eventually_constant_diff_iff` | 对每个整数 d，差值 dₙ 最终恒等于 d 当且仅当 x − de 为有理数。逆向给出显式起点 | 已证明 |
 | `PiE.mixed_affine_relation_iff_scaled_constant_diff` | 存在 b、c 均非零的整系数关系 a + bx + ce = 0，当且仅当某个正整数倍 mx 的阶乘取整差值最终恒等于某个非零整数 | 已证明 |
 | `PiE.factorialRound_error_lower_of_relation` | 若 m 为正整数、d 为整数且 mx − de 为有理数，则从显式起点起，n!x 的最近整数误差至少为 $\lvert d\rvert/(m(n+1))$ | 已证明（含所列假设） |
+| `PiE.factorial_pi_minimum_100` | 对 2 ≤ n ≤ 100，阶乘取整误差乘以 n+1 后在 n=5 取得唯一最小值，第二小值在 n=8 | 已证明 |
 | `PiE.gregory_scaled_error_of_integral` | 对 n ≥ 2，若 Gregory 截断和乘以 n! 恰为整数 z，则 $(n+1)\lvert n!\pi-z\rvert>n!$ | 已证明 |
 | `PiE.quadratic_relation_480` | 总次数至多 2、每个非常数项的整数系数绝对值至多 480、常数项为任意整数时，只有零多项式在 (π, e) 处取零 | 已证明 |
 | `PiE.quadratic_box_has_root_1035` | 现有 π、e 区间的矩形内部，存在一个点，使某个非常数项系数绝对值最大为 1035 的非零整系数二次多项式取零 | 已证明 |
@@ -86,13 +87,19 @@ $$
 |\pi-S_K|=4\int_0^1\frac{t^{2K}}{1+t^2}\,dt\ \ge\ \frac{2}{2K+1}.
 $$
 
-合并两式，得到对所有 n ≥ 2 及所有使 $n!S_K$ 为整数的 K，都有 $(n+1)|n!\pi-n!S_K|>n!$。这排除了选取 $n!S_K$ 本身作为目标整数的构造。$n!\pi$ 到其他整数的距离仍可能很小。下一个小任务是用严格的 π 有理区间，确定 $2\le n\le100$ 中 $(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$ 的最小值在哪一项取得，作为后续构造的有限检验。[余项与合并后的定理](PiE/Gregory.lean)
+合并两式，得到对所有 n ≥ 2 及所有使 $n!S_K$ 为整数的 K，都有 $(n+1)|n!\pi-n!S_K|>n!$。这排除了选取 $n!S_K$ 本身作为目标整数的构造。$n!\pi$ 到其他整数的距离仍可能很小。[余项与合并后的定理](PiE/Gregory.lean)
+
+### 前 99 项的严格比较
+
+记 $F(n)=(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$。在 $2\le n\le100$ 中，$0.053289<F(5)<0.053290$，$0.142134<F(8)<0.142135$，其余 97 项都大于 0.24。因此唯一最小项是 $F(5)$，与第二小项的差距大于 0.088844。证明用 Machin 公式及反正切交错级数把 π 夹在宽度为 $10^{-164}$ 的有理区间内，再把区间宽度传播到各项，逐项以有理数核验。这一有限比较留下的问题是能否在任意大的指标找到趋于零的缩放误差。[Lean 证明](PiE/FactorialMinimum.lean)
 
 ### 与阶乘分母有关的文献
 
 OpenAI 的预印本《The irrationality exponent of π is 2》给出对一般有理逼近误差的下界。单凭无理性指数等于 2 推不出本项目需要的阶乘子列。一个检验例是 e，其无理性指数同样为 2，而指数级数的首个遗漏项和上面的余项界给出：当 n ≥ 2 时，$(n+1)\operatorname{dist}(n!e,\mathbb Z)$ 位于 $[1,1+1/(n+1)]$，故趋于 1。[OpenAI 预印本](https://github.com/openai/math/blob/main/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026/paper.pdf) · [Zeilberger 与 Zudilin，第 1 节](https://doi.org/10.2140/moscow.2020.9.407)
 
 Gregory V. Chudnovsky 与 Claude 合作的预印本把 OpenAI 的插值行列式方法推广到正有理数的对数。与本项目满秩问题最相关的是引理 6.2：作者利用乘法独立的有理数构造插值点，证明存在任意大的截断参数使矩阵有非零子式。要把这个步骤用于 $1,\pi,e$，还需要构造适合这三个数的插值点，并独立验证相应的满秩条件。[论文第 6 节与 Lean 声明](https://arxiv.org/html/2611.30820v1#S6)
+
+下一个小任务是核对引理 6.2 的插值点条件，具体检查以 e 作为乘法坐标时，论文对有理分母的控制在哪一步需要新的论证。
 
 ## 本地构建
 
