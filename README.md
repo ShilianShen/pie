@@ -19,6 +19,7 @@
 | `PiE.factorialRound_error_lower_of_relation` | 若 m 为正整数、d 为整数且 mx − de 为有理数，则从显式起点起，n!x 的最近整数误差至少为 $\lvert d\rvert/(m(n+1))$ | 已证明（含所列假设） |
 | `PiE.factorial_pi_minimum_100` | 对 2 ≤ n ≤ 100，阶乘取整误差乘以 n+1 后在 n=5 取得唯一最小值，第二小值在 n=8 | 已证明 |
 | `PiE.exp_center_minor_no_integer_multiple` | 在点 1、e 上取两列 1、Y，所得行列式 e−1 的任何非零整数倍都不是整数 | 已证明 |
+| `PiE.interpolationMinor_clear_denominators` | 固定其余有理参数后，将一个乘法基数换为 T。每个选定子式都可乘以非零整数化为整系数多项式，次数至多为 $(K-1)\sum_j h_j$ | 已证明 |
 | `PiE.gregory_scaled_error_of_integral` | 对 n ≥ 2，若 Gregory 截断和乘以 n! 恰为整数 z，则 $(n+1)\lvert n!\pi-z\rvert>n!$ | 已证明 |
 | `PiE.quadratic_relation_480` | 总次数至多 2、每个非常数项的整数系数绝对值至多 480、常数项为任意整数时，只有零多项式在 (π, e) 处取零 | 已证明 |
 | `PiE.quadratic_box_has_root_1035` | 现有 π、e 区间的矩形内部，存在一个点，使某个非常数项系数绝对值最大为 1035 的非零整系数二次多项式取零 | 已证明 |
@@ -104,7 +105,11 @@ Gregory V. Chudnovsky 与 Claude 合作的预印本把 OpenAI 的插值行列式
 
 分母障碍首次具体出现在命题 6.3 的证明中。式 (6.2) 的矩阵项含有 $\prod_j\beta_j^{Jh_j}$。有理基数允许作者用同一正整数 $D_H$ 清掉这些因子的分母，再由非零整数或高斯整数的绝对值至少为 1 得到子式下界。取 $\beta_j=e$ 后因子中出现 $e^{Jh_j}$。只看函数 1、Y 在点 1、e 上的取值就有一个例子：行列式为 $e-1\ne0$，且对任意非零整数 D 和整数 z，$D(e-1)\ne z$。本地 Lean 核验了这个例子；它说明整化这一步失效，完整插值矩阵的其余条件仍需分别验证。[命题 6.3](https://arxiv.org/html/2611.30820v1#S6.SS4) · [Lean 声明](PiE.lean)
 
-下一个小任务是把这个乘法基数暂记为变量 T，保持其余基数与斜率、平移参数有理，从式 (6.2) 给出清除有理系数分母后子式多项式的次数上界。要用于一次关系，之后还须对该多项式在 e 处的绝对值给出定量下界。
+**将一个乘法基数换成变量 T。** 固定所选的 M 行和 M 列，保持其余基数、斜率和平移参数为固定有理数。记 $J_i<K$ 为第 i 行的中心指标，$h_j$ 为第 j 列中这个基数对应的指数。式 (6.2) 中的 $T^{J_i h_j}$ 可提出取系数运算，因此矩阵项恰为 $c_{ij}T^{J_i h_j}$，其中 $c_{ij}\in\mathbb Q$ 与 T 无关。[原文式 (6.2)](https://arxiv.org/html/2611.30820v1#S6.SS2)
+
+行列式展开中，排列 $\sigma$ 对应项的指数为 $\sum_j J_{\sigma(j)}h_j$，至多为 $(K-1)\sum_j h_j$。Lean 证明存在非零整数 D 使得 $P(T)=D\det(c_{ij}T^{J_i h_j})$ 属于 $\mathbb Z[T]$，且其自然数次数满足同一上界。这也覆盖子式恒为零的情形。由论文的列权重约束 $h_j\le\lfloor H/\omega\rfloor$，还可得到统一界 $M(K-1)\lfloor H/\omega\rfloor$。[Lean 声明](PiE.lean)
+
+下一个小任务是给出系数高度界：逐项清分母后，若每个单项式的整数系数绝对值至多为 A，证明子式多项式的每个系数绝对值至多为 $M!\,A^M$。要推进到一次关系，仍需选出非零子式，并控制其在 e 处的绝对值。
 
 ## 本地构建
 

@@ -4,6 +4,7 @@ import Mathlib.Data.Fin.VecNotation
 import Mathlib.LinearAlgebra.Matrix.Nondegenerate
 import Mathlib.RingTheory.AlgebraicIndependent.Basic
 import Mathlib.RingTheory.Localization.FractionRing
+import Mathlib.RingTheory.Localization.Integral
 import Mathlib.RingTheory.MvPolynomial.Localization
 import PiE.QuadraticCandidates
 import PiE.Gregory
@@ -298,5 +299,40 @@ theorem exp_center_minor_no_integer_multiple (D z : ℤ) (hD : D ≠ 0) :
   -- At x = 0 every factorial difference vanishes. Rational e would force it to be 1.
   obtain ⟨N, hN⟩ := (eventually_constant_diff_iff 0 1).2 ⟨-q, by simp [he]⟩
   simpa [factorialRound] using hN N le_rfl
+
+/-- A selected interpolation minor with one multiplicative base replaced by an
+indeterminate. The other factors in each entry are contained in its coefficient. -/
+noncomputable def interpolationMinor {R : Type*} [CommRing R] {M : ℕ}
+    (J h : Fin M → ℕ) (c : Matrix (Fin M) (Fin M) R) : Polynomial R :=
+  (Matrix.of fun i j => Polynomial.monomial (J i * h j) (c i j)).det
+
+theorem interpolationMinor_natDegree_le {R : Type*} [CommRing R] {M K : ℕ}
+    (J h : Fin M → ℕ) (c : Matrix (Fin M) (Fin M) R) (hJ : ∀ i, J i < K) :
+    (interpolationMinor J h c).natDegree ≤ (K - 1) * ∑ j, h j := by
+  unfold interpolationMinor
+  rw [Matrix.det_apply]
+  apply Polynomial.natDegree_sum_le_of_forall_le
+  intro σ _
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with hs | hs <;>
+    simp only [hs, Units.neg_smul, one_smul, Polynomial.natDegree_neg, Matrix.of_apply]
+  all_goals
+    apply (Polynomial.natDegree_prod_le _ _).trans
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro j _
+    exact (Polynomial.natDegree_monomial_le _).trans
+      (Nat.mul_le_mul_right _ (Nat.le_sub_one_of_lt (hJ (σ j))))
+
+/-- Clearing all rational coefficients of the minor preserves its degree bound. -/
+theorem interpolationMinor_clear_denominators {M K : ℕ} (J h : Fin M → ℕ)
+    (c : Matrix (Fin M) (Fin M) ℚ) (hJ : ∀ i, J i < K) :
+    ∃ (D : ℤ) (P : Polynomial ℤ), D ≠ 0 ∧
+      P.map (algebraMap ℤ ℚ) = D • interpolationMinor J h c ∧
+      P.natDegree ≤ (K - 1) * ∑ j, h j := by
+  let p := interpolationMinor J h c
+  obtain ⟨D, hD, heq⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℤ) p
+  refine ⟨D, _, nonZeroDivisors.ne_zero hD, heq, ?_⟩
+  rw [← Polynomial.natDegree_map_eq_of_injective (FaithfulSMul.algebraMap_injective ℤ ℚ), heq]
+  exact (Polynomial.natDegree_smul_le D p).trans (interpolationMinor_natDegree_le J h c hJ)
 
 end PiE
