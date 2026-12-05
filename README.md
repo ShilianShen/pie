@@ -1,5 +1,3 @@
-**下一个任务由 GPT-6.2 Astra Ultra 模型执行**。从一个具体的 π 级数出发，尝试构造使 $(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$ 趋于零的子列。若所选级数给不出这样的子列，记录在哪一个分母或余项估计处受阻。
-
 # π 与 e 的代数独立性
 
 本项目用 Lean 4 和 mathlib 研究一个具体命题：对任意二元有理系数多项式 `P`，若 `P(π, e) = 0`，则 `P = 0`。其中 `e = Real.exp 1`。
@@ -19,6 +17,7 @@
 | `PiE.constant_diff_of_sub_mul_exp_eq_rat`、`PiE.eventually_constant_diff_iff` | 对每个整数 d，差值 dₙ 最终恒等于 d 当且仅当 x − de 为有理数。逆向给出显式起点 | 已证明 |
 | `PiE.mixed_affine_relation_iff_scaled_constant_diff` | 存在 b、c 均非零的整系数关系 a + bx + ce = 0，当且仅当某个正整数倍 mx 的阶乘取整差值最终恒等于某个非零整数 | 已证明 |
 | `PiE.factorialRound_error_lower_of_relation` | 若 m 为正整数、d 为整数且 mx − de 为有理数，则从显式起点起，n!x 的最近整数误差至少为 $\lvert d\rvert/(m(n+1))$ | 已证明（含所列假设） |
+| `PiE.gregory_scaled_error_of_integral` | 对 n ≥ 2，若 Gregory 截断和乘以 n! 恰为整数 z，则 $(n+1)\lvert n!\pi-z\rvert>n!$ | 已证明 |
 | `PiE.quadratic_relation_480` | 总次数至多 2、每个非常数项的整数系数绝对值至多 480、常数项为任意整数时，只有零多项式在 (π, e) 处取零 | 已证明 |
 | `PiE.quadratic_box_has_root_1035` | 现有 π、e 区间的矩形内部，存在一个点，使某个非常数项系数绝对值最大为 1035 的非零整系数二次多项式取零 | 已证明 |
 | `PiE.quadratic_1035_at_pi_exp_neg` | 上一行的具体多项式在 (π, e) 处严格小于零 | 已证明 |
@@ -76,6 +75,18 @@ $$
 在这个范围内，$n!m\pi$ 的最近整数是 $n!q+d r_n$，两者的距离等于 $|d|(n!e-r_n)$。指数级数余项首项给出 $n!e-r_n\ge 1/(n+1)$。另一方面，把离 $n!\pi$ 最近的整数乘以 m，得到 $n!m\pi$ 的一个整数候选，故放大后的最近整数距离至多为原距离的 m 倍。
 
 这样，任何混合一次关系都会给 $(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$ 一个最终成立的正下界 $|d|/m$。若能为 π 构造一列趋于无穷的指标，使该量趋于零，就能排除全部混合一次关系。这一子列的存在性仍待证明。
+
+### Gregory 截断和的限制
+
+取 $S_K=4\sum_{j=0}^{K-1}(-1)^j/(2j+1)$，尝试选择 K 使 $z=n!S_K$ 是接近 $n!\pi$ 的整数。对 K ≥ 2，由 Bertrand 定理可取素数 $K<p<2K$。在分母 $1,3,\ldots,2K-1$ 中只有 p 本身是 p 的倍数，且 p 不整除 4。因此约分后 p 仍整除 $S_K$ 的分母。一旦 z 为整数，必有 $n\ge p>K$。[分母引理](PiE/GregoryDenominator.lean)
+
+有限几何级数给出精确余项，其大小满足
+
+$$
+|\pi-S_K|=4\int_0^1\frac{t^{2K}}{1+t^2}\,dt\ \ge\ \frac{2}{2K+1}.
+$$
+
+合并两式，得到对所有 n ≥ 2 及所有使 $n!S_K$ 为整数的 K，都有 $(n+1)|n!\pi-n!S_K|>n!$。这排除了选取 $n!S_K$ 本身作为目标整数的构造。$n!\pi$ 到其他整数的距离仍可能很小。下一个小任务是用严格的 π 有理区间，确定 $2\le n\le100$ 中 $(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$ 的最小值在哪一项取得，作为后续构造的有限检验。[余项与合并后的定理](PiE/Gregory.lean)
 
 ## 本地构建
 

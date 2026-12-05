@@ -6,6 +6,7 @@ import Mathlib.RingTheory.AlgebraicIndependent.Basic
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.MvPolynomial.Localization
 import PiE.QuadraticCandidates
+import PiE.Gregory
 
 namespace PiE
 
