@@ -88,6 +88,12 @@ $$
 
 合并两式，得到对所有 n ≥ 2 及所有使 $n!S_K$ 为整数的 K，都有 $(n+1)|n!\pi-n!S_K|>n!$。这排除了选取 $n!S_K$ 本身作为目标整数的构造。$n!\pi$ 到其他整数的距离仍可能很小。下一个小任务是用严格的 π 有理区间，确定 $2\le n\le100$ 中 $(n+1)\operatorname{dist}(n!\pi,\mathbb Z)$ 的最小值在哪一项取得，作为后续构造的有限检验。[余项与合并后的定理](PiE/Gregory.lean)
 
+### 与阶乘分母有关的文献
+
+OpenAI 的预印本《The irrationality exponent of π is 2》给出对一般有理逼近误差的下界。单凭无理性指数等于 2 推不出本项目需要的阶乘子列。一个检验例是 e，其无理性指数同样为 2，而指数级数的首个遗漏项和上面的余项界给出：当 n ≥ 2 时，$(n+1)\operatorname{dist}(n!e,\mathbb Z)$ 位于 $[1,1+1/(n+1)]$，故趋于 1。[OpenAI 预印本](https://github.com/openai/math/blob/main/preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026/paper.pdf) · [Zeilberger 与 Zudilin，第 1 节](https://doi.org/10.2140/moscow.2020.9.407)
+
+Gregory V. Chudnovsky 与 Claude 合作的预印本把 OpenAI 的插值行列式方法推广到正有理数的对数。与本项目满秩问题最相关的是引理 6.2：作者利用乘法独立的有理数构造插值点，证明存在任意大的截断参数使矩阵有非零子式。要把这个步骤用于 $1,\pi,e$，还需要构造适合这三个数的插值点，并独立验证相应的满秩条件。[论文第 6 节与 Lean 声明](https://arxiv.org/html/2611.30820v1#S6)
+
 ## 本地构建
 
 安装 elan 和 Git 后，在项目根目录运行以下命令。首次运行需要获取 Lean 和依赖，mathlib 的预编译缓存可以缩短构建时间。
